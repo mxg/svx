@@ -9,10 +9,11 @@ database.
 
 The set of available command line options is stored in a table managed
 by the class cl.  Cl has two static functions for adding new options
-to the table -- add() and add_with_default.  Add() adds a new option
-to the table and add_with_default() adds a new option along with a
-default value.  cl is a parameterized class.  The parameter represents
-the type of the option being added to the table.  For example,
+to the table -- `add()` and `add_with_default()`.  Add() adds a new
+option to the table and add_with_default() adds a new option along
+with a default value.  cl is a parameterized class.  The parameter
+represents the type of the option being added to the table.  For
+example,
 
 ```
 cl#(int)::add("xyz");
@@ -26,15 +27,15 @@ are optional.
 void add(string name, string desc="", bit multiple=0, string fmt="")
 ```
 
-  name - the name of the option
-  desc - A string describing the option
-  multiple - 1 allows multiple instances of the option on the command
-             line, a 0 disallows multiple instances.
-  fmt - An override of the default print format for this option.
+name - the name of the option
+desc - A string describing the option
+multiple - 1 allows multiple instances of the option on the command
+           line, a 0 disallows multiple instances.
+fmt - An override of the default print format for this option.
 
-Add_with_default is like add, except it also includes a default
-value for the option.  Options with defaults cannot allow multiple
-instances.
+`Add_with_default()` is like `add()`, except it also includes a
+default value for the option.  Options with defaults cannot allow
+multiple instances.
 
 ```
 void add_with_default(string name, T def, 
@@ -56,8 +57,8 @@ cl_mgr::dump();
 ```
 
 To execute the parsing operation you need to get a handle to the
-parser object and call parse().  Get() retrieves the singleton handle
-of cl_parse.
+singleton parser object and call `parse()`. ` Get()` retrieves the
+singleton handle of cl_parse.
 
 ```
 cl_parse clp = cl_parse::get();
@@ -66,7 +67,7 @@ clp.parse();
 
 ## Resource Database
 
-Parse() parses each plusarg on the command line and validates it
+`Parse()` parses each plusarg on the command line and validates it
 against the table of options.  After all the options and their
 arguments have been validated then they are put into the resource
 database using the scope "CL::".  E.g.,
@@ -76,7 +77,7 @@ uvm_resource_db#(T)::set("CL::*", name, value);
 ```
 
 You can retrieve command line options from the database using the
-uvm_resource_db interface.
+`uvm_resource_db` interface.
 
 ```
 int size;
@@ -140,8 +141,8 @@ run_test().  E.g.,
       uint32_t  (type alias for int unsigned)
       uint64_t  (type alias for longint unsigned)
 
-On the command line the options can take one of two forms: +<option>
-or +<option>=<value>.  In the first form the option represents a
+On the command line the options can take one of two forms: `+<option>`
+or `+<option>=<value>`.  In the first form the option represents a
 _switch_ whose type is bit.  Without a value the switch is turned on.
 For example,
 
@@ -153,33 +154,33 @@ Turns on the switch x_mode, i.e., sets its value to 1. This is
 semantically equivalent to the following command lines:
 
 ```
-  +x_mode=1
-  +x_mode=ON
-  +x_mode=on
-  +x_mode=TRUE
-  +x_mode=true
-  +x_mode=YES
-  +x_mode=yes
++x_mode=1
++x_mode=ON
++x_mode=on
++x_mode=TRUE
++x_mode=true
++x_mode=YES
++x_mode=yes
 ```
 
 Similarly, a switch can be turned off with these command lines:
 
 ```
-  +x_mode=0
-  +x_mode=OFF
-  +x_mode=off
-  +x_mode=FALSE
-  +x_mode=false
-  +x_mode=NO
-  +x_mode=no
++x_mode=0
++x_mode=OFF
++x_mode=off
++x_mode=FALSE
++x_mode=false
++x_mode=NO
++x_mode=no
 ```
 
 In the second form, +<option>=<value> there cannot be any spaces on
 either side of the equal sign.
 
 ```
-  +size = 8  !!ILLEGAL!!
-  +size=8    Legal
++size = 8  !!ILLEGAL!!
++size=8    Legal
 ```
 
 Also, the type of the value must match the type defined when the
@@ -193,13 +194,13 @@ cl#(byte)::add("bias");
 On the command line we can put
 
 ```
-  +bias=10
++bias=10
 ```
 
 However, a numeric value that does not fit into a byte is illegal:
 
 ```
-  +bias=2000  !!ILLEGAL!!
++bias=2000  !!ILLEGAL!!
 ```
 
 Even though it is syntactically correct, 2000 does not fit into 8 bits
@@ -232,7 +233,7 @@ bit get(string name,
 
 `Get()` returns the value of a command line option through the inout
 argument "val."  It is essentially a wrapper around
-uvm_resource_db#()::read_by_name().  The function returns a 1 if the
+`uvm_resource_db#()::read_by_name()`.  The function returns a 1 if the
 lookup succeeded and the value of val is valid, a 0 otherwise.
 
 ```
@@ -250,13 +251,14 @@ bit get_nth(string name, uint32_t n,
 ```
 
 For options that allow multiple instances on the command line,
-get_nth() will return value of the nth instance on the command line.
+`get_nth()` will return value of the nth instance on the command line.
 The functions returns 1 if the lookup succeeds.  It will return 0 if n
 is out of range or the named option is not in the resource database.
 
-Get_num_opts() and get_nth() are for use with options that allow
-multiple instances on the command line.  Use get() to obtain the value
-of options with single instances.
+Get_num_opts() and` get_nth()` are for use with options that allow
+multiple instances on the command line.  Use `get()`
+to obtain the
+value of options with single instances.
 
 Note: the order of the command line options in the resource database
 is determined by how they are inserted into the database.  The

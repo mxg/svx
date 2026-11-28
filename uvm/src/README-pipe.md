@@ -24,21 +24,22 @@ item downstream.
 
 Pipe_stage_base has a seq_item_export for sending an item downstream.
 Pipe_stage has a seq_item port for accepting an item from upstream. To
-construct the pipeline during the build_phase you connect the
-seq_item_port for each stage to the seq_item_export of its upstream
-neighbor.
+construct the pipeline during the connect phase, you connect the
+`seq_item_port` for each stage to the `seq_item_export` of its
+upstream neighbor.
 
-Pipe_stage spawns two threads -- enqueue_items() and dequeue_items().
-Enqueue_items() gets the next sequence item from its upstream neighbor
-then puts it in internal fifo. Dequeue_items() pulls the next item
-from the internal fifo and processes it.  Processing includes any
-arbitrary functionality.  However, at some point it must send an item
-downstream.  The item can be the same item that it received from
-upstream or a new item.
+`Pipe_stage` spawns two threads -- `enqueue_items()` and
+`dequeue_items()`.  `Enqueue_items()` gets the next sequence item from
+its upstream neighbor then puts it in internal fifo. `Dequeue_items()`
+pulls the next item from the internal fifo and processes it.
+Processing includes any arbitrary functionality.  However, at some
+point it must send an item downstream.  The item can be the same item
+that it received from upstream or a new item.
 
 The pipeline stages use an agreement to determine when it's time to
-shutdown.  The pipe_stage classes are hardwired to use an agreement
-named "pipeline_done".  The virtual function pipe_stage::is_idle()
+shutdown.  The `pipe_stage` classes are hardwired to use an agreement
+named "pipeline_done". You must pout an agreement with that name into
+the resource database. The virtual function `pipe_stage::is_idle()`
 identifies when it's OK to allow a shutdown.  Derived pipeline stages
 can override this function to change the criteria for allowing
 shutdown.

@@ -217,8 +217,9 @@ class test;
 
   function new();
     sys = new("system", null, 0, 'h10000);
-    if(sys.calculate_and_check())
-      $display("*** error: memory space %s has errors within its hierarchy", sys.get_full_name());
+    if(!sys.calculate_and_check())
+      $display("*** error: memory space %s has errors within its hierarchy", 
+	       sys.get_full_name());
   endfunction
 
   function void dump();
@@ -228,8 +229,10 @@ class test;
   function void lookup_paths();
     tree t;
     string path;
-    string paths[$] = {"io_bus", "io_bus.uart1.ctrl", "sys_bus.mem1"};
-
+    string paths[$] = {"system.io_bus", 
+                       "system.io_bus.uart1.ctrl", 
+		       "system.sys_bus.mem1"};
+    
     $display("\n--- lookup paths ---");
 
     foreach (paths[i]) begin

@@ -8,11 +8,12 @@ November 2026
 
 ----------------------------------------------------------------------
 
-* ADDED: Cached resource, along with a usage example and a
+* ADDED: Cached resource class, along with a usage example and a
   README-cached_resource.md file that explains its use model.
 
 * ADDED: Support for multiple instances of an option on the command
-  line.
+  line. Now, anytime an option repeated on the command line that was
+  not registered with "multiple" turned on will result in an errtor.
 
 * ADDED: new functions to the cl#() command line interface.
     - get() returns the value of a command line option.
@@ -21,11 +22,15 @@ November 2026
     - get_nth() returns the value of the nth instance of a command
       line option.
 
+* ADDED: Comprehensive test suite for UVM utilities.
+
+* ADDED: The scope for command line options stored in the resource
+  database is hld in the macro CL_SCOPE.  THe default is "CL::".  You
+  can change it to something else by putting
+  +define+CL_SCOPE=<new_scope> on the compile command line.
+    
 * CHANGED: The order of the arguments for cl#()::add() has changed.
   The new order is add(name, desc, multiple, fmt).
-
-* ADDED: Comprehensive test suite for UVM utilities.
-    
 
 ----------------------------------------------------------------------
 

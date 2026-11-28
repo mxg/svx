@@ -30,7 +30,7 @@ DIRS	:= test examples
 
 MAKE	:= /usr/bin/make -s
 
-phony: clean build run
+.PHONY: clean build run
 
 all: clean build run
 

@@ -48,7 +48,7 @@ bit get_the_latest(inout T val,
 Update the cache and return the latest value through the val argument.
 
 ```
-    bit read(inout T val, input uvm_object accessor);
+bit read(inout T val, input uvm_object accessor);
 ```
 
     Return the value stored in the bound resource.
@@ -118,34 +118,34 @@ the loop from spinning endlessly.
 ###  process 1
 
 ```
-  task proc1();
-    uint32_t n_bytes;
-    cached_resource#(uint32_t) n_bytes_rsrc = new(get_full_name(), "bytes");
+task proc1();
+  uint32_t n_bytes;
+  cached_resource#(uint32_t) n_bytes_rsrc = new(get_full_name(), "bytes");
 
-    n_bytes_rsrc.read(n_bytes, this);
+  n_bytes_rsrc.read(n_bytes, this);
 
-    for(uint32_t idx = 0; idx < 1000; idx++) begin
-      n_bytes = $urandom_range(256, 8);
-      n_bytes_rsrc.write(n_bytes, this);
-      ... // send bytes through channel
-    end
-  endtask
+  for(uint32_t idx = 0; idx < 1000; idx++) begin
+    n_bytes = $urandom_range(256, 8);
+    n_bytes_rsrc.write(n_bytes, this);
+    ... // send bytes through channel
+  end
+endtask
 ```
   
 ###  process 2
 
 ```
-  task proc2();
-    uint32_t n_bytes;
-    cached_resource#(uint32_t) n_bytes_rsrc = new(get_full_name(), "bytes");
+task proc2();
+  uint32_t n_bytes;
+  cached_resource#(uint32_t) n_bytes_rsrc = new(get_full_name(), "bytes");
 
-    forever begin
-      n_bytes_rsrc.read(n_bytes, this);
-      for(uint32_t idx = 0; idx < n_bytes; idx++) begin
-        ... // retrieve bytes from channel
-      end
+  forever begin
+    n_bytes_rsrc.read(n_bytes, this);
+    for(uint32_t idx = 0; idx < n_bytes; idx++) begin
+      ... // retrieve bytes from channel
     end
-  endtask
+  end
+endtask
 ```
 
 Another use model is similar, but is asynchronous. It relies on the
@@ -155,18 +155,18 @@ the same, but proc2 waits for the changed resource.
 ###  process 2 (alternate)
 
 ```
-  task proc2();
-    uint32_t n_bytes;
-    cached_resource#(uint32_t) n_bytes_rsrc = new(get_full_name(), "bytes");
+task proc2();
+  uint32_t n_bytes;
+  cached_resource#(uint32_t) n_bytes_rsrc = new(get_full_name(), "bytes");
 
-    forever begin
-      n_bytes_rsrc.wait_for_change();
-      n_bytes_rsrc.read(n_bytes, this);
-      for(uint32_t idx = 0; idx < n_bytes; idx++) begin
-        ...
-      end
+  forever begin
+    n_bytes_rsrc.wait_for_change();
+    n_bytes_rsrc.read(n_bytes, this);
+    for(uint32_t idx = 0; idx < n_bytes; idx++) begin
+      ...
     end
-  endtask
+  end
+endtask
 ```
 
 As its name implies, the `wait_for_change()` task blocks until the
