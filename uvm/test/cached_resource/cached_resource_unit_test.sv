@@ -465,24 +465,43 @@ module cached_resource_unit_test;
     `SVTEST_END
 
   //--------------------------------------------------------------------
-  // own_write_no_wake
+  // shared_instance_wakes
   //
-  // A write marks the writer as having seen the change: the writing
-  // instance does not wake itself, but other instances do wake.
+  // Two processes share one cached resource: a write by one releases
+  // the other's wait.
   //--------------------------------------------------------------------
-    `SVTEST(own_write_no_wake)
+    `SVTEST(shared_instance_wakes)
       string n = publish(0);
-      cr_t crw = new(SCOPE, n);
       cr_t cr = new(SCOPE, n);
-      waiter w_self = new();
-      waiter w_other = new();
+      waiter w = new();
+      time t0 = $time;
 
-      crw.write(4, null);
-      w_self.start(crw);
-      w_other.start(cr);
-      #5;
-      `FAIL_IF(w_self.released())
-      `FAIL_UNLESS(w_other.n_wakes == 1)
+      w.start(cr);
+      #3;
+      cr.write(4, null);
+      #1;
+      `FAIL_UNLESS(w.n_wakes == 1)
+      `FAIL_UNLESS(w.first_wake == t0 + 3)
+    `SVTEST_END
+
+  //--------------------------------------------------------------------
+  // own_write_wakes
+  //
+  // Every write of a new value is a change, including a process's own:
+  // a process that writes and then waits returns in the same time
+  // step.
+  //--------------------------------------------------------------------
+    `SVTEST(own_write_wakes)
+      string n = publish(0);
+      cr_t cr = new(SCOPE, n);
+      waiter w = new();
+      time t0 = $time;
+
+      cr.write(4, null);
+      w.start(cr);
+      #1;
+      `FAIL_UNLESS(w.n_wakes == 1)
+      `FAIL_UNLESS(w.first_wake == t0)
     `SVTEST_END
 
   `SVUNIT_TESTS_END
