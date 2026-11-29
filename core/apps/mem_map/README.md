@@ -21,20 +21,20 @@ spaces. Everything inherits from the abstract base class mem_space,
 which holds an offset, size, and computed absolute address. The five
 concrete types are:
 
-  * REGION — a container. Can hold registers, memories, sub-regions,
+  * `REGION` — a container. Can hold registers, memories, sub-regions,
     and views. This is typically your root node and represents a
-   contiguous address range.
+    contiguous address range.
 
-  * REGISTER — a fixed-size register at a byte offset within its
+  * `REGISTER` — a fixed-size register at a byte offset within its
     parent. Can only contain FIELDs.
 
-  * FIELD — a bit range within a register. Its offset and size are in
-    bits, not bytes. Leaf node — no children.
+  * `FIELD` — a bit range within a register. Its offset and size are
+    in bits, not bytes. Leaf node — no children.
 
-  * MEMORY — a raw memory block at a byte offset. Leaf node — no
+  * `MEMOR`Y — a raw memory block at a byte offset. Leaf node — no
     children.
 
-  * VIEW — like a region, but it intentionally shares its parent's
+  * `VIEW` — like a region, but it intentionally shares its parent's
     base address. Two views at the same level are allowed to overlap
     each other, which is how you model aliased or banked address
     spaces.
@@ -140,7 +140,7 @@ root.calculate_and_check();
 
 ```
 mem_space#(32)::list_t hits = root.find_addr('hFF00_0004);
-mem_space#(32)::fwd_iterator_t iter = new(hits);
+mem_space#(32)::list_iterator_t iter = new(hits);
 iter.first();
 while (!iter.at_end()) begin
   $display("%s", iter.get().to_str());
@@ -159,14 +159,40 @@ root.dump();
 Mem_space is derived from svx::tree.  This provides the mem_space
 hierarchy will all the funftionality of trees, including nameing,
 retrieving children, as well as marking and unmarking. You can locate
-a space by pathname using find().
+a space by pathname using `find()`.
 
 Deque#() is used to represent lists of children. The list of spaces
-returned by find_all() is also a deque#().  A typedef is avaiable for
+returned by `find_all() `is also a `deque#()`.  A typedef is avaiable for
 an iterator that can be used to traverse the deques.
 
 ```
 mem_space::iterator_t iter;
 ```
+
+## Key Design Points
+
+The base class mem_space is derived from tree in the SVX library.
+SVX's tree provides all the hierarchy operations.
+
+The `ADDR_SIZE` parameter represents the number of bits in the
+addresses for all addresses in this address space.
+
+The list of childre for each tree node is stored in a deque#()
+structure, which is a generalied queue.
+
+`Find_addr()` returns only leaf objects (registers and memories). This
+is useful when you want to know exactly what is at an
+address. Find_addr_all() returns every node in the hierarchy that
+contains the address, from root down to leaf — useful for
+understanding the full context.
+
+The size type mem_size_t is one bit wider than addr_t intentionally —
+so a space can express a size of 2^ADDR_SIZE (the full address space)
+without overflow.
+
+Error conditions (zero-size spaces, wrong parent/child types,
+overlapping siblings) are caught at construction and during
+calculate_and_check(), and flagged with has_error. Errors propagate
+upward to the parent automatically.
 
 

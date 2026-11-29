@@ -38,7 +38,7 @@ However, at some point it must send an item downstream.  The item can
 be the same item that it received from upstream or a new item.
 
 The internal FIFO is unsized by default, meaning that it can hold an
-arbitrary number o items.  You can make the FIFO a fixed size by
+arbitrary number of items.  You can make the FIFO a fixed size by
 supplying the optional third constructor argument to `pipe_stage`.
 The following example sets the fifo to a size of 1.
 
@@ -58,6 +58,8 @@ named "pipeline_done". You must put an agreement with that name into
 the resource database.  It's best to call `disagree()` on the
 agreement as early as possible, preferably in the build phase as soon
 as the component acquires a handle to the agreement.
+`Pipe_stage::dequeue_items()` will issue an `agree()` call when the
+internal FIFO is empty.
 
 The virtual function `pipe_stage::is_idle()`
 identifies when it's OK to allow a shutdown.  Derived pipeline stages

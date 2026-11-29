@@ -114,7 +114,7 @@ The tools used to build and run the tests and examples include:
 * UVM version 1800.2 2020.3.2
 * SVUnit 3.38.1
 * GNU Make 4.4.1
-* Linux ubuntu-20.1
+* Ubuntu 26.04 (Linux 7.0, aarch64) running under VMware 20.1
 
 Other versions may work, but these versions were used for development
 and testing.  You need to set some environment variables to point to
@@ -123,7 +123,7 @@ the locations of some things:
 SVX_HOME        -- location of the SVX library.
 SVUNIT_INSTALL  -- location of SVUNIT installation.
 UVM_HOME        -- location of UVM library.
-VERILATOR       -- path to the verilator excecvutable.
+VERILATOR       -- path to the verilator executable.
 
 BUILDING
 --------
