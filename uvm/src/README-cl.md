@@ -35,7 +35,9 @@ fmt - An override of the default print format for this option.
 
 `Add_with_default()` is like `add()`, except it also includes a
 default value for the option.  Options with defaults cannot allow
-multiple instances.
+multiple instances.  During parsing an error is emitted if there are
+multiple instances of an option that not registered with multiple flag
+set.
 
 ```
 void add_with_default(string name, T def, 

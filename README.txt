@@ -86,7 +86,7 @@ core/test     - contains a comprehensive test suite.
 
 core/examples - contains use model examples.
 
-core apps     - A collection of SystemVerilog utilities built with
+core/apps     - A collection of SystemVerilog utilities built with
                 SVX.
 
 -- UVM utilities
@@ -107,26 +107,27 @@ required to install the package.
 PREREQUISITES
 -------------
 
-The tools used to build and and run the tests and examples include:
+The tools used to build and run the tests and examples include:
 
 * Verilator 5.054 2026-11-01 rev v5.054
 * gcc-15.2 (std=c++-17)
 * UVM version 1800.2 2020.3.2
-* SVUnuit 3.38.1
+* SVUnit 3.38.1
 * GNU Make 4.4.1
 * Linux ubuntu-20.1
 
-Other versions may work, but these versions were used fo development
+Other versions may work, but these versions were used for development
 and testing.  You need to set some environment variables to point to
 the locations of some things:
 
 SVUNIT_INSTALL  -- location of SVUNIT installation
-UVM_HOME  -- location of UVM library
+UVM_HOME        -- location of UVM library
+VERILATOR       -- location of Verilator installation
 
 BUILDING
 --------
 
-To use the SVX library in your own work You will have to compile and
+To use the SVX library in your own work, you will have to compile and
 link the SVX library along with other SystemVerilog code in the usual
 location where you installed the SVX library.  E.g.,
 
@@ -137,7 +138,7 @@ list of source files:
 
 SRC += ${SVX_HOME}/core/src/svx.sv ${SVX_HOME}/uvm/src/svx_uvm_pkg.sv
 
-Make sure that the SVX source directories is in your include path.
+Make sure that the SVX source directories are in your include path.
 
 INC += +incdir+${SVX_HOME}/core/src +incdir+${SVX_HOME}/uvm/src
 

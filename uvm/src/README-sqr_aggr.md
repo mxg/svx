@@ -100,7 +100,7 @@ Dumps the contents of the sequencer aggregator for debugging
 purposes.
 
 `Lookup_path_regex()` and `lookup_kind()` return a `deque#()`
-containing the located sequencer handles.  qIf there are no handles
+containing the located sequencer handles.  If there are no handles
 found then the deque will be empty (i.e., `size() == 0`). In both
 cases, the returned list is NOT a handle to the internal data
 structure, it's a copy.

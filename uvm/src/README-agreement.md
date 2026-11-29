@@ -51,7 +51,7 @@ deadlock.
 uint32_t num_disagreements();
 ```
 
-Retuns the number of participating currently voting to disagree.
+Returns the number of participants currently voting to disagree.
 Typically, this is used for debugging.
 
 ```
@@ -63,8 +63,10 @@ void clr_debug_all()
 
 The debug interface lets you turn on or off debugging features for one
 agreement or all agreements.  `Set_debug()` and `clr_debug()` turn on
-and off debugging for one agreement, and set_debug_all() and
-clr_debug_all() turn on and off debugging for all agreements.
+and off debugging for one agreement, and `set_debug_all()` and
+`clr_debug_all()` turn on and off debugging for all agreements. These
+two functions are static and can be called without an object
+instantiation.
 
 ## Use Models
 
@@ -100,7 +102,7 @@ disagree to shutdown.
 task run_phase(uvm_phase phase);
   forever begin
     ok_to_shutdown.agree(this);
-    transaction = fifo.get();
+    fifo.get(transaction);
     ok_to_shutdown.disagree(this);
     process_transaction(transaction);
   end
@@ -108,7 +110,7 @@ endtask
 ```
 
 It's important to allow the participants in the agreement to have the
-opportunity to siagree before waiting for agreement.  Otherwise,
+opportunity to disagree before waiting for agreement.  Otherwise,
 `wait_for_agreement()` will unblock prematurely.
 
 Initially, the scoreboard has nothing to do, so it allows the

@@ -12,8 +12,9 @@ November 2026
   README-cached_resource.md file that explains its use model.
 
 * ADDED: Support for multiple instances of an option on the command
-  line. Now, anytime an option repeated on the command line that was
-  not registered with "multiple" turned on will result in an error.
+  line. Now, anytime a repeated option appears on the command line an
+  error will occur unless the option is registered as allowing
+  multiple instances.
 
 * ADDED: new functions to the cl#() command line interface.
     - get() returns the value of a command line option.
@@ -25,7 +26,7 @@ November 2026
 * ADDED: Comprehensive test suite for UVM utilities.
 
 * ADDED: The scope for command line options stored in the resource
-  database is held in the macro CL_SCOPE.  THe default is "CL::".  You
+  database is held in the macro CL_SCOPE.  The default is "CL::".  You
   can change it to something else by putting
   +define+CL_SCOPE=<new_scope> on the compile command line.
     
