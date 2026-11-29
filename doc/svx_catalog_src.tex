@@ -26,7 +26,7 @@
   \vspace{0.5em}
   {\large Core Library and UVM Utilities\par}
   \vspace{2em}
-  {\large Version 2.2.0~beta\par}
+  {\large Version 2.2.1~beta\par}
   \vspace{0.5em}
   {\large November 2026\par}
   \vspace{0.5em}
@@ -1709,7 +1709,7 @@ The command line processor reads the plusargs on the simulator command line --- 
 
 \subsection*{Use Model}
 
-Register each option with \texttt{cl\#(T)::add()} or \texttt{cl\#(T)::add\_with\_default()}, where T is the type of the option's value, then call \texttt{parse()} on the singleton parser. Do both before calling \texttt{run\_test()} so every phase, including \texttt{build\_phase}, has access to the values. Options can be registered anywhere --- in any module, package, or class --- and in any order, as long as it is before the command line is parsed.
+Register each option with \texttt{cl\#(T)::add()} or \texttt{cl\#(T)::add\_with\_default()}, where T is the type of the option's value, then call \texttt{parse()} on the singleton parser. An option registered with \texttt{add()} may be allowed to appear more than once on the command line; an option with a default value may not. Do both before calling \texttt{run\_test()} so every phase, including \texttt{build\_phase}, has access to the values. Options can be registered anywhere --- in any module, package, or class --- and in any order, as long as it is before the command line is parsed.
 
 \begin{verbatim}
 module top;
@@ -1718,7 +1718,8 @@ module top;
     cl_parse clp = cl_parse::get();
     cl#(uint32_t)::add_with_default("size", 4, "Size of things");
     cl#(bit)::add("x_mode", "Enable X mode");
-    cl#(uint32_t)::add("base", "Base address", "%8x");
+    cl#(uint32_t)::add("base", "Base address", 0, "%8x");
+    cl#(string)::add("file", "Input file", 1);  // may repeat
     clp.parse();
   endfunction
 
@@ -1730,12 +1731,19 @@ module top;
 endmodule
 \end{verbatim}
 
-The parser puts each option into the resource database under the scope \texttt{CL::}, which keeps command line options from conflicting with other resources. Retrieve a value with the standard \texttt{uvm\_resource\_db} interface, using the same type the option was registered with:
+The parser puts each option into the resource database under the scope \texttt{CL::}, which keeps command line options from conflicting with other resources. Retrieve a value with \texttt{cl\#(T)::get()}, using the same type the option was registered with. For an option that may repeat, \texttt{get\_num\_opts()} gives the number of instances and \texttt{get\_nth()} the value of each, in command line order. These functions look only in the command line scope; the values can also be read with the standard \texttt{uvm\_resource\_db} interface:
 
 \begin{verbatim}
 uint32_t size;
+string   file;
+void'(cl#(uint32_t)::get("size", size, this));
+for (int i = 0; i < cl#(string)::get_num_opts("file"); i++)
+  void'(cl#(string)::get_nth("file", i, file, this));
+
 uvm_resource_db#(uint32_t)::read_by_name("CL::", "size", size, this);
 \end{verbatim}
+
+The scope is set by the macro \texttt{\`{}CL\_SCOPE}, which defaults to \texttt{"CL::"}. To use another scope, define it on the compile command line, for example \verb|+define+CL_SCOPE=\"MY_CL::\"|, so that it is defined before the SVX UVM package is compiled.
 
 \subsection*{Command Line Syntax}
 
@@ -1761,9 +1769,33 @@ A value must fit the option's type; \texttt{+bias=2000} is rejected for a \textt
 +bias=-100
 \end{verbatim}
 
-\texttt{string} values are taken exactly as written, so file paths and other text need no quoting. If an option appears more than once, the last value wins. Plusargs that are not registered options --- simulator and UVM options, or plusargs used by other code --- are ignored. If any registered option has an invalid value, the parser reports an error and puts none of the command line values into the resource database, and UVM stops the run at the end of elaboration.
+\texttt{string} values are taken exactly as written, so file paths and other text need no quoting. An option registered as allowing multiple instances may appear any number of times, and every value is kept. Repeating any other option is reported as an error; the run then stops at the end of elaboration. Plusargs that are not registered options --- simulator and UVM options, or plusargs used by other code --- are ignored. If any registered option has an invalid value, the parser reports an error and puts none of the command line values into the resource database, and UVM stops the run at the end of elaboration.
 
-Supported types are \texttt{string}, \texttt{real}, \texttt{bit}, \texttt{byte}, \texttt{shortint}, \texttt{int}, \texttt{longint}, and their \texttt{unsigned} forms, along with the aliases \texttt{int8\_t} through \texttt{int64\_t} and \texttt{uint8\_t} through \texttt{uint64\_t}.
+\subsection*{Supported Types}
+
+The type parameter T of \texttt{cl\#(T)} must be one of the types below. The SVX aliases in the second column are the same types as the SystemVerilog types beside them and may be used interchangeably. Adding an option of any other type --- for example \texttt{shortreal}, a packed vector, an enum, or a class --- is reported as an error.
+
+\begin{xltabular}{\linewidth}{>{\small}p{1.3in} >{\small}p{0.75in} >{\small}X}
+\toprule
+\textbf{Type} & \textbf{SVX alias} & \textbf{Values} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{string} & --- & Any text, taken exactly as written. \\
+\texttt{real} & --- & A real number, in decimal or exponent notation, e.g.\ \texttt{1.5e9}. \\
+\texttt{bit} & --- & \texttt{+name} alone (on), or \texttt{1}, \texttt{on}, \texttt{true}, \texttt{yes}, \texttt{0}, \texttt{off}, \texttt{false}, \texttt{no}. \\
+\texttt{byte} & \texttt{int8\_t} & $-128$ to $127$ \\
+\texttt{byte unsigned} & \texttt{uint8\_t} & $0$ to $255$ \\
+\texttt{shortint} & \texttt{int16\_t} & $-32{,}768$ to $32{,}767$ \\
+\texttt{shortint unsigned} & \texttt{uint16\_t} & $0$ to $65{,}535$ \\
+\texttt{int} & \texttt{int32\_t} & $-2{,}147{,}483{,}648$ to $2{,}147{,}483{,}647$ \\
+\texttt{int unsigned} & \texttt{uint32\_t} & $0$ to $4{,}294{,}967{,}295$ \\
+\texttt{longint} & \texttt{int64\_t} & $-9{,}223{,}372{,}036{,}854{,}775{,}808$ to $9{,}223{,}372{,}036{,}854{,}775{,}807$ \\
+\texttt{longint unsigned} & \texttt{uint64\_t} & $0$ to $18{,}446{,}744{,}073{,}709{,}551{,}615$ \\
+\end{xltabular}
+
+Integer values may be given in any of the forms described above: unsized decimal, or sized in base \texttt{h}, \texttt{o}, \texttt{b}, or \texttt{d}, with optional underscores between digits. A negative value is accepted only for a signed type. A value outside the type's range, or a sized value whose digits do not fit its stated size, is rejected rather than truncated.
 
 \subsection*{Built-in Options}
 
@@ -1796,8 +1828,11 @@ Static functions for adding options to the option table. The type parameter is t
 \endhead
 \bottomrule
 \endfoot
-\texttt{add} & void & \texttt{string name, string desc="", string fmt=""} & Add option \texttt{name} of type T to the table. \texttt{desc} is a one-line description shown by \texttt{+svx\_help} and \texttt{+svx\_cl\_dump}. \texttt{fmt} optionally sets the format used to print the value. Static. \\
-\texttt{add\_with\_default} & void & \texttt{string name, T def, string desc="", string fmt=""} & Add an option with a default value. The default goes into the resource database immediately and is replaced by a value given on the command line. Static. \\
+\texttt{add} & void & \texttt{string name, string desc="", bit multiple=0, string fmt=""} & Add option \texttt{name} of type T to the table. \texttt{desc} is a one-line description shown by \texttt{+svx\_help} and \texttt{+svx\_cl\_dump}. With \texttt{multiple} set to 1 the option may appear more than once on the command line. \texttt{fmt} optionally sets the format used to print the value. Static. \\
+\texttt{add\_with\_default} & void & \texttt{string name, T def, string desc="", string fmt=""} & Add an option with a default value. The default goes into the resource database immediately and is replaced by a value given on the command line. Such an option may not repeat. Static. \\
+\texttt{get} & \texttt{bit} & \texttt{string name, inout T val, uvm\_object accessor=null} & Read the value of option \texttt{name} into val. For an option that repeats, returns the last instance. Returns 0 if the option is not in the resource database. Static. \\
+\texttt{get\_num\_opts} & \texttt{uint32\_t} & \texttt{string name} & Return the number of instances of an option that may repeat. For an option with a default, the default is counted as well; use \texttt{get()} for such options. Static. \\
+\texttt{get\_nth} & \texttt{bit} & \texttt{string name, uint32\_t n, inout T val, uvm\_object accessor=null} & Read the value of instance n (from 0, in command line order) of an option that may repeat. Returns 0 if n is out of range or the option is not in the resource database. Static. \\
 \end{xltabular}
 
 \section{cl\_parse --- Parser}
@@ -2025,6 +2060,76 @@ Container of sequencer handles indexed by path, name, and kind. The typedef \tex
 \texttt{lookup\_path\_regex} & \texttt{deque\_t} & \texttt{string regex} & Return the sequencers whose paths match a POSIX regular expression. The deque is empty if none match. \\
 \texttt{lookup\_kind} & \texttt{deque\_t} & \texttt{string kind} & Return a copy of the list of sequencers of the given kind, in the order they were added. The deque is empty if there are none. \\
 \texttt{dump} & void & --- & Print the contents of the aggregator by name, by kind, and by path. \\
+\end{xltabular}
+
+\chapter{Cached Resources}
+\section{cached\_resource --- Fast Access to a Changing Resource}
+\noindent\small\textit{File: \texttt{uvm/src/cached\_resource.svh}, \texttt{uvm/src/README-cached\_resource.md}}\par
+
+Looking up a resource in the UVM resource database is relatively expensive. That does not matter for configuration read once at the start of a run, but it does for a resource read or written often during simulation. A cached resource looks the resource up once and keeps the \texttt{uvm\_resource\#(T)} handle, so later reads and writes go straight to the resource.
+
+A cached resource is bound to a resource by scope and name when it is constructed. It stays bound to that resource even if a resource with higher precedence is added to the database later; \texttt{refresh()} and \texttt{get\_the\_latest()} repeat the lookup and bind to whatever it finds then. Passing \texttt{leave\_unbound = 1} to the constructor skips the lookup, for a cached resource created before its resource is published; \texttt{refresh()} binds it later.
+
+The primary use is communication between processes. Any number of cached resources can be bound to the same resource, and they share its value: a value written through one is read through all of them. \texttt{wait\_for\_change()} blocks until the value changes, and any number of processes may wait on the same resource; all of them are released by a change.
+
+\begin{itemize}
+  \item Only a \texttt{write()} through a cached resource releases waiters. Writing the value the resource already has releases no one, and neither does a write made through the \texttt{uvm\_resource} or \texttt{uvm\_resource\_db} API.
+  \item \texttt{wait\_for\_change()} returns after the NBA region of the time step in which the value changed, so several writes in one time step are seen as one change, and the value read is the last one written.
+  \item \texttt{read()} and \texttt{write()} are atomic, but no order between processes is enforced. A cached resource holds the latest value; when every value must be delivered, use a mailbox.
+\end{itemize}
+
+\begin{verbatim}
+// Producer
+cached_resource#(uint32_t) n_bytes_rsrc = new(get_full_name(), "bytes");
+...
+n_bytes_rsrc.write(n_bytes, this);
+
+// Consumer (any number of them)
+cached_resource#(uint32_t) n_bytes_rsrc = new(get_full_name(), "bytes");
+forever begin
+  n_bytes_rsrc.wait_for_change();
+  void'(n_bytes_rsrc.read(n_bytes, this));
+  ...
+end
+\end{verbatim}
+
+\subsection*{\texttt{cached\_resource\_base}}
+\noindent\small\textit{virtual class}\par
+
+Non-parameterized base class, so that cached resources of different types can be kept together, for example to refresh them all.
+
+\begin{xltabular}{\linewidth}{>{\small}p{1.35in} >{\small}p{1.25in} >{\small}p{0.95in} >{\small}X}
+\toprule
+\textbf{Method} & \textbf{Return} & \textbf{Args} & \textbf{Description} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{is\_empty} & \texttt{bit} & --- & Return 1 if not bound to a resource. Pure virtual. \\
+\texttt{refresh} & void & --- & Look the resource up again by the stored scope and name, and bind to the result. Reports an error if the resource is not found. Pure virtual. \\
+\texttt{print} & void & --- & Print the scope and name. \\
+\end{xltabular}
+
+\subsection*{\texttt{cached\_resource\#(T)}}
+\noindent\small\textit{class}\quad \textbf{extends} \texttt{cached\_resource\_base}\par
+
+T is the type of the resource, as in \texttt{uvm\_resource\#(T)}.
+
+\noindent\textbf{Constructor:} \texttt{new(string scope, string name, bit leave\_unbound = 0)} --- Store the scope and name and, unless leave\_unbound is 1, bind to the resource. Reports an error if the resource is not found.
+
+\begin{xltabular}{\linewidth}{>{\small}p{1.35in} >{\small}p{1.25in} >{\small}p{0.95in} >{\small}X}
+\toprule
+\textbf{Method} & \textbf{Return} & \textbf{Args} & \textbf{Description} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{read} & \texttt{bit} & \texttt{inout T val, uvm\_object accessor} & Read the value of the bound resource into val. Returns 0, with an error, if not bound. \\
+\texttt{write} & void & \texttt{T val, uvm\_object accessor} & Write val to the bound resource and release waiters if the value changed. Reports an error if not bound or if the resource is read-only. \\
+\texttt{get\_the\_latest} & \texttt{bit} & \texttt{inout T val, uvm\_object accessor = null} & Repeat the lookup, bind to the result, and read its value into val. Returns 0 if the resource is not found. \\
+\texttt{wait\_for\_change} & void & --- & Block until the value is changed by a \texttt{write()} through any cached resource bound to the same resource. Reports an error and returns if not bound. Task. \\
+\texttt{refresh} & void & --- & Repeat the lookup and bind to the result. \\
+\texttt{is\_empty} & \texttt{bit} & --- & Return 1 if not bound to a resource. \\
 \end{xltabular}
 
 \end{document}

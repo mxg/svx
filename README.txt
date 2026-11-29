@@ -86,7 +86,7 @@ core/test     - contains a comprehensive test suite.
 
 core/examples - contains use model examples.
 
-core apps     - A collection of SystemVerilog utilities built with
+core/apps     - A collection of SystemVerilog utilities built with
                 SVX.
 
 -- UVM utilities
@@ -96,7 +96,7 @@ uvm/src       - contains the source for the UVM utilities.
 uvm/examples  - contains a collection of usage examples of the UVM
                 utilities.
 
-test          - contains a test suite for the UVM utilities.
+uvm/test      - contains a test suite for the UVM utilities.
 
 INSTALLATION
 ------------
@@ -104,22 +104,43 @@ INSTALLATION
 Simply unpack the tar kit in a convenient location.  Nothing else is
 required to install the package.
 
+PREREQUISITES
+-------------
+
+The tools used to build and run the tests and examples include:
+
+* Verilator 5.054 2026-11-01 rev v5.054
+* gcc-15.2 (std=c++-17)
+* UVM version 1800.2 2020.3.2
+* SVUnit 3.38.1
+* GNU Make 4.4.1
+* Ubuntu 26.04 (Linux 7.0, aarch64) running under VMware 20.1
+
+Other versions may work, but these versions were used for development
+and testing.  You need to set some environment variables to point to
+the locations of some things:
+
+SVX_HOME        -- location of the SVX library.
+SVUNIT_INSTALL  -- location of SVUNIT installation.
+UVM_HOME        -- location of UVM library.
+VERILATOR       -- path to the verilator executable.
+
 BUILDING
 --------
 
-To use the SVX library in your own work You will have to compile and
-link the SVX library along with other SystemVerilog code in the usual
+To use the SVX library in your own work, you will have to compile and
+link the SVX library along with other SystemVerilog code.  Set the
+environment variable SVX_HOME to the location where you installed the
+SVX library.  E.g.,
 
-location where you installed the SVX library.  E.g.,
-
-% setenv SVX_HOME /home/tools/svx-2.2.0-beta
+% setenv SVX_HOME /home/tools/svx-2.2.1-beta
 
 In your make file add the svx and svx_uvm_pkg package files to the
 list of source files:
 
 SRC += ${SVX_HOME}/core/src/svx.sv ${SVX_HOME}/uvm/src/svx_uvm_pkg.sv
 
-Make sure that the SVX source directories is in your include path.
+Make sure that the SVX source directories are in your include path.
 
 INC += +incdir+${SVX_HOME}/core/src +incdir+${SVX_HOME}/uvm/src
 
@@ -133,7 +154,7 @@ USAGE
 The library has two package files, one for each major component of
 the library. Both must be imported to use all the features of SVX.
 
-import svx::*
+import svx::*;
 import svx_uvm_pkg::*;
 `include "svx_macros.svh"
 
@@ -151,8 +172,8 @@ DOCUMENTATION
 The documentation for the SystemVerilog Extension library is delivered
 as three PDF files in the doc directory.
 
-  * svx_catalog_src.pdf -- A catalog of all of the elements in the
-    core library and UVM utilities.
+  * svx_catalog_src.pdf --A catalog of all of the elements in the core
+    library and UVM utilities.
 
   * svx_catalog_apps.pdf -- A catalog of the apps in the core library.
 

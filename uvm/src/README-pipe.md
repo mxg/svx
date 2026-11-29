@@ -1,5 +1,4 @@
-Pipelined Testbenches
----------------------
+# Pipelined Testbenches
 
 Pipelines are constructed of stages, where each stage operates
 independently of and thus concurrently with other stages. Each stage
@@ -15,35 +14,58 @@ idea is that each stage looks like a driver to its upstream neighbor
 and looks like a sequencer to its downstream neighbor.  SVX provides
 two classes to build these sorts of components.  One is
 pipe_stage_base#() which is derived from uvm_component. Like a
-sequencer, is parameterized with the type of the sequence item that
+sequencer, it is parameterized with the type of the sequence item that
 flows through it. The other class is pipe_stage#() which is also
-parameterized with the sequence item type.  The reason of having two
+parameterized with the sequence item type.  The reason for having two
 classes instead of a single pipe stage base class is so we can
 construct first and last stages.  The first stage in a pipeline does
 not accept an item from upstream, and the last stage does not send an
-item downstream.
+item downstream. The example (identified below) demonstrates
+construction of first, middle, and last stages.
 
 Pipe_stage_base has a seq_item_export for sending an item downstream.
 Pipe_stage has a seq_item port for accepting an item from upstream. To
-construct the pipeline during the build_phase you connect the
-seq_item_port for each stage to the seq_item_export of its upstream
-neighbor.
+construct the pipeline during the connect phase, you connect the
+`seq_item_port` for each stage to the `seq_item_export` of its
+upstream neighbor.
 
-Pipe_stage spawns two threads -- enqueue_items() and dequeue_items().
-Enqueue_items() gets the next sequence item from its upstream neighbor
-then puts it in internal fifo. Dequeue_items() pulls the next item
-from the internal fifo and processes it.  Processing includes any
-arbitrary functionality.  However, at some point it must send an item
-downstream.  The item can be the same item that it received from
-upstream or a new item.
+`Pipe_stage` spawns two threads -- `enqueue_items()` and
+`dequeue_items()`.  `Enqueue_items()` gets the next sequence item from
+its upstream neighbor then puts it in an internal
+fifo. `Dequeue_items()` pulls the next item from the internal fifo and
+processes it.  Processing includes any arbitrary functionality.
+However, at some point it must send an item downstream.  The item can
+be the same item that it received from upstream or a new item.
+
+The internal FIFO is unsized by default, meaning that it can hold an
+arbitrary number of items.  You can make the FIFO a fixed size by
+supplying the optional third constructor argument to `pipe_stage`.
+The following example sets the fifo to a size of 1.
+
+```
+class my_stage extends pipe_stage#(item_t);
+
+  function new(string name, uvm_component parent);
+    super.new(name, parent, 1);
+  endfunction
+  ...
+endclass
+```
 
 The pipeline stages use an agreement to determine when it's time to
-shutdown.  The pipe_stage classes are hardwired to use an agreement
-named "pipeline_done".  The virtual function pipe_stage::is_idle()
+shutdown.  The `pipe_stage` classes are hardwired to use an agreement
+named "pipeline_done". You must put an agreement with that name into
+the resource database.  It's best to call `disagree()` on the
+agreement as early as possible, preferably in the build phase as soon
+as the component acquires a handle to the agreement.
+`Pipe_stage::dequeue_items()` will issue an `agree()` call when the
+internal FIFO is empty.
+
+The virtual function `pipe_stage::is_idle()`
 identifies when it's OK to allow a shutdown.  Derived pipeline stages
 can override this function to change the criteria for allowing
 shutdown.
 
-The example uvm/examples/pipeline demonstrates how to construct a
+The example `uvm/examples/pipeline` demonstrates how to construct a
 simple pipeline using pipe_stage_base and pipe_stage classes.
 

@@ -40,7 +40,7 @@
   \vspace{0.5em}
   {\large Core Library and UVM Utilities\par}
   \vspace{2em}
-  {\large Version 2.2.0~beta\par}
+  {\large Version 2.2.1~beta\par}
   \vspace{0.5em}
   {\large November 2026\par}
   \vspace{0.5em}
@@ -267,7 +267,7 @@ Demonstrates the mem\#() sparse memory model in a read/write verification scenar
 
 Constructs a realistic SoC-style hierarchical address map and exercises its path-based and address-based lookup facilities. The hierarchy models a complete system with a 64 KB address space (0x0000--0xFFFF). An IO bus region at 0xFF00 contains two UART sub-regions, each with read\_buf, write\_buf, and ctrl registers. A system bus at 0x0000 is modeled by two overlapping views: sys\_bus, which contains a timer region (with a CSR register holding start\_stop and status fields) and two memory blocks; and sys\_bus\_2, an alternate view of the same address range that exposes the memory as a single flat block. The two views are both of type mem\_view\#(), which permits overlapping sibling instances.
 
-After the hierarchy is constructed, calculate\_and\_check() is called on the root to propagate absolute addresses and verify that no non-view siblings overlap. dump() prints the entire hierarchy with offsets, sizes, and absolute addresses. Three path-based lookups using find() demonstrate successful and failed navigation by dot-separated name path. Six address-based lookups using find\_addr\_all() return all spaces at every hierarchy level whose range contains the queried address; an iterator over the returned list prints each matching space.
+After the hierarchy is constructed, calculate\_and\_check() is called on the root to propagate absolute addresses and verify that no non-view siblings overlap; the example reports an error only if the check fails. dump() prints the entire hierarchy with offsets, sizes, and absolute addresses. Three path-based lookups using find() navigate the hierarchy by full dot-separated path names that start at the root, such as \texttt{system.io\_bus.uart1.ctrl}. Six address-based lookups using find\_addr\_all() return all spaces at every hierarchy level whose range contains the queried address; an iterator over the returned list prints each matching space.
 
 \textbf{SVX features exhibited:}
 
@@ -304,17 +304,20 @@ The command line example shows the complete use model for reading plusargs into 
 
 \textit{Source:} \texttt{uvm/examples/cl}\\
 
-The top module registers thirteen options of different types --- integers of several widths and signedness, \texttt{real}, \texttt{bit} switches, and \texttt{string} --- some with default values, some with descriptions, and some with custom print formats. It then obtains the singleton parser with \texttt{cl\_parse::get()} and calls \texttt{parse()}, all before calling \texttt{run\_test()}, so the values are available to every phase.
+The top module registers thirteen options of different types --- integers of several widths and signedness, \texttt{real}, \texttt{bit} switches, and \texttt{string} --- some with default values, some with descriptions, some with custom print formats, and three --- \texttt{bignum}, \texttt{smallnum}, and \texttt{file} --- that may appear more than once. It then obtains the singleton parser with \texttt{cl\_parse::get()} and calls \texttt{parse()}, all before calling \texttt{run\_test()}, so the values are available to every phase.
 
-The makefile supplies a command line that exercises the value forms the parser accepts: unsized decimal and negative values, a real in exponent notation, a \texttt{bit} given in switch form, sized hexadecimal values (one with underscores), a file path, and an option given twice, where the last value wins. Options not on the command line keep their defaults. The command line ends with the built-in option \texttt{+svx\_cl\_dump}, which prints the option table after parsing; running with \texttt{+svx\_help} instead prints the version, the option table, and a syntax summary, and then ends the simulation.
+The makefile supplies a command line that exercises the value forms the parser accepts: unsized decimal and negative values, a real in exponent notation, a \texttt{bit} given in switch form, sized hexadecimal values (one with underscores), and repeated options: \texttt{+file} twice, once with a path, and \texttt{+smallnum} three times. Options not on the command line keep their defaults. The command line ends with the built-in option \texttt{+svx\_cl\_dump}, which prints the option table after parsing; running with \texttt{+svx\_help} instead prints the version, the option table, and a syntax summary, and then ends the simulation.
 
-In \texttt{build\_phase}, the test reads every option back with \texttt{uvm\_resource\_db\#(T)::read\_by\_name()} using the \texttt{CL::} scope and prints its value, reporting an error for any option that was not found. Reading the values in \texttt{build\_phase} shows that they are available before the component hierarchy is built --- for example, to decide how many agents to create.
+In \texttt{build\_phase}, the test reads every option back with \texttt{cl\#(T)::get()} and prints its value. For \texttt{file} and \texttt{smallnum} it uses \texttt{get\_num\_opts()} and \texttt{get\_nth()} to print every instance in command line order. Reading the values in \texttt{build\_phase} shows that they are available before the component hierarchy is built --- for example, to decide how many agents to create.
 
 \textbf{SVX features exhibited:}
 
 \begin{itemize}
   \item \texttt{cl\#(T)::add()}
   \item \texttt{cl\#(T)::add\_with\_default()}
+  \item \texttt{cl\#(T)::get()}
+  \item \texttt{cl\#(T)::get\_num\_opts()}
+  \item \texttt{cl\#(T)::get\_nth()}
   \item \texttt{cl\_parse::get()}
   \item \texttt{cl\_parse::parse()}
   \item \texttt{+svx\_cl\_dump}
@@ -406,5 +409,26 @@ The configuration driver waits for reset to end, drives the configuration regist
   \item \texttt{deque\#(T,P)}
   \item \texttt{agreement}
   \item \texttt{mem\#(ADDR\_BITS,PAGE\_BITS,BLOCK\_BITS,WORD\_SIZE)}
+\end{itemize}
+\chapter{Cached Resources}
+
+The cached resource example shows how a cached resource keeps its binding, how to refresh it, and how several processes wait for changes made by another.
+
+\section{Cached Resource Updates and Waiters}
+
+\textit{Source:} \texttt{uvm/examples/cached\_resource}\\
+
+In \texttt{build\_phase} the environment puts a \texttt{uint32\_t} resource named \texttt{"number"} with the value 382 into the resource database. In \texttt{connect\_phase} it creates a cached resource for \texttt{"number"} and reads 382. It then adds a resource with the value 67 using \texttt{set\_override()}, which takes precedence. A second read through the cached resource still returns 382, because the cached resource stays bound to the resource it found first; after \texttt{get\_the\_latest()} it is bound to the new resource and returns 67. Any other result is reported as an error.
+
+In \texttt{run\_phase} three processes each create their own cached resource for \texttt{"number"}. The first writes a series of values at different times, ending with three writes in a single time step, separated only by \texttt{\#0} delays. The second and third processes wait with \texttt{wait\_for\_change()} and print each new value. Both report every change, which shows that any number of processes can wait on the same resource. The three writes in one time step appear as a single change to the last value, because \texttt{wait\_for\_change()} returns only after the changes in that time step have settled. The test ends when the first process finishes.
+
+\textbf{SVX features exhibited:}
+
+\begin{itemize}
+  \item \texttt{cached\_resource\#(T)}
+  \item \texttt{cached\_resource\#(T)::read()}
+  \item \texttt{cached\_resource\#(T)::write()}
+  \item \texttt{cached\_resource\#(T)::get\_the\_latest()}
+  \item \texttt{cached\_resource\#(T)::wait\_for\_change()}
 \end{itemize}
 \end{document}

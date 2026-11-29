@@ -2,7 +2,42 @@
 
 RELEASE NOTES
 
-Version svx-2.1 <beta 3>
+Version svx-2.2 <beta 1>
+
+November 2026
+
+----------------------------------------------------------------------
+
+* ADDED: Cached resource class, along with a usage example and a
+  README-cached_resource.md file that explains its use model.
+
+* ADDED: Support for multiple instances of an option on the command
+  line. Now, anytime a repeated option appears on the command line an
+  error will occur unless the option is registered as allowing
+  multiple instances.
+
+* ADDED: new functions to the cl#() command line interface.
+    - get() returns the value of a command line option.
+    - get_num_opts() returns the number of instances of an option
+      found on the command line.
+    - get_nth() returns the value of the nth instance of a command
+      line option.
+
+* ADDED: Comprehensive test suite for UVM utilities.
+
+* ADDED: The scope for command line options stored in the resource
+  database is held in the macro CL_SCOPE.  The default is "CL::".  You
+  can change it to something else by putting
+  +define+CL_SCOPE=<new_scope> on the compile command line.
+    
+* CHANGED: The order of the arguments for cl#()::add() has changed.
+  The new order is add(name, desc, multiple, fmt).
+
+----------------------------------------------------------------------
+
+RELEASE NOTES
+
+Version svx-2.2 <beta 0>
 
 November 2026
 
@@ -101,8 +136,8 @@ October 2026
 * ADDED: peek_front() and peek_back() functions top the deque
   interface.
 
-* ADDED: multimap container and associated tests.  A multimap is a map that can hold
-  multiple items with the same key.
+* ADDED: multimap container and associated tests.  A multimap is a map
+  that can hold multiple items with the same key.
 
 * ADDED: multimap iterator and associated tests.
 
