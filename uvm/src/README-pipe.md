@@ -14,13 +14,14 @@ idea is that each stage looks like a driver to its upstream neighbor
 and looks like a sequencer to its downstream neighbor.  SVX provides
 two classes to build these sorts of components.  One is
 pipe_stage_base#() which is derived from uvm_component. Like a
-sequencer, is parameterized with the type of the sequence item that
+sequencer, it is parameterized with the type of the sequence item that
 flows through it. The other class is pipe_stage#() which is also
-parameterized with the sequence item type.  The reason of having two
+parameterized with the sequence item type.  The reason for having two
 classes instead of a single pipe stage base class is so we can
 construct first and last stages.  The first stage in a pipeline does
 not accept an item from upstream, and the last stage does not send an
-item downstream.
+item downstream. The example (identified below) demonstrates
+construction first, middle, and last stages.
 
 Pipe_stage_base has a seq_item_export for sending an item downstream.
 Pipe_stage has a seq_item port for accepting an item from upstream. To
@@ -30,15 +31,15 @@ upstream neighbor.
 
 `Pipe_stage` spawns two threads -- `enqueue_items()` and
 `dequeue_items()`.  `Enqueue_items()` gets the next sequence item from
-its upstream neighbor then puts it in internal fifo. `Dequeue_items()`
-pulls the next item from the internal fifo and processes it.
-Processing includes any arbitrary functionality.  However, at some
-point it must send an item downstream.  The item can be the same item
-that it received from upstream or a new item.
+its upstream neighbor then puts it in an internal
+fifo. `Dequeue_items()` pulls the next item from the internal fifo and
+processes it.  Processing includes any arbitrary functionality.
+However, at some point it must send an item downstream.  The item can
+be the same item that it received from upstream or a new item.
 
 The pipeline stages use an agreement to determine when it's time to
 shutdown.  The `pipe_stage` classes are hardwired to use an agreement
-named "pipeline_done". You must pout an agreement with that name into
+named "pipeline_done". You must put an agreement with that name into
 the resource database. The virtual function `pipe_stage::is_idle()`
 identifies when it's OK to allow a shutdown.  Derived pipeline stages
 can override this function to change the criteria for allowing

@@ -13,7 +13,7 @@ November 2026
 
 * ADDED: Support for multiple instances of an option on the command
   line. Now, anytime an option repeated on the command line that was
-  not registered with "multiple" turned on will result in an errtor.
+  not registered with "multiple" turned on will result in an error.
 
 * ADDED: new functions to the cl#() command line interface.
     - get() returns the value of a command line option.
@@ -25,7 +25,7 @@ November 2026
 * ADDED: Comprehensive test suite for UVM utilities.
 
 * ADDED: The scope for command line options stored in the resource
-  database is hld in the macro CL_SCOPE.  THe default is "CL::".  You
+  database is held in the macro CL_SCOPE.  THe default is "CL::".  You
   can change it to something else by putting
   +define+CL_SCOPE=<new_scope> on the compile command line.
     

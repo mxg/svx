@@ -51,13 +51,12 @@ Update the cache and return the latest value through the val argument.
 bit read(inout T val, input uvm_object accessor);
 ```
 
-    Return the value stored in the bound resource.
+Return the value stored in the bound resource.
 
 ```
 void write(T val, input uvm_object accessor);
 ```
-
-    Write a new value to the bound resource.
+Write a new value to the bound resource.
 
 ```
 task wait_for_change();

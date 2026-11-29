@@ -36,7 +36,7 @@ V               = @
 #------------------------------------------------------------
 # Tools
 
-VERILATOR       := /usr/local/bin/verilator
+VERILATOR       ?= /usr/local/bin/verilator
 SVUNIT_INSTALL	?= /home/mark-glasser/projects/svunit
 UVM_HOME	?= /home/mark-glasser/projects/uvm/1800.2-2020.3.2
 

@@ -121,7 +121,7 @@ and testing.  You need to set some environment variables to point to
 the locations of some things:
 
 SVUNIT_INSTALL  -- location of SVUNIT installation
-UVM_HOME  -- location of UVMN library
+UVM_HOME  -- location of UVM library
 
 BUILDING
 --------
@@ -151,7 +151,7 @@ USAGE
 The library has two package files, one for each major component of
 the library. Both must be imported to use all the features of SVX.
 
-import svx::*
+import svx::*;
 import svx_uvm_pkg::*;
 `include "svx_macros.svh"
 
