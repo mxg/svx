@@ -120,16 +120,18 @@ Other versions may work, but these versions were used for development
 and testing.  You need to set some environment variables to point to
 the locations of some things:
 
-SVUNIT_INSTALL  -- location of SVUNIT installation
-UVM_HOME        -- location of UVM library
-VERILATOR       -- location of Verilator installation
+SVX_HOME        -- location of the SVX library.
+SVUNIT_INSTALL  -- location of SVUNIT installation.
+UVM_HOME        -- location of UVM library.
+VERILATOR       -- path to the verilator excecvutable.
 
 BUILDING
 --------
 
 To use the SVX library in your own work, you will have to compile and
-link the SVX library along with other SystemVerilog code in the usual
-location where you installed the SVX library.  E.g.,
+link the SVX library along with other SystemVerilog code.  Set the
+environment variable SVX_HOME to the location where you installed the
+SVX library.  E.g.,
 
 % setenv SVX_HOME /home/tools/svx-2.2.1-beta
 
