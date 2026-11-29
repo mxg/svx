@@ -31,7 +31,8 @@ concrete types are:
   * `FIELD` — a bit range within a register. Its offset and size are
     in bits, not bytes. Leaf node — no children.
 
-  * `MEMOR`Y — a raw memory block at a byte offset. Leaf node — no
+  * `MEMORY`
+  — a raw memory block at a byte offset. Leaf node — no
     children.
 
   * `VIEW` — like a region, but it intentionally shares its parent's
@@ -140,7 +141,7 @@ root.calculate_and_check();
 
 ```
 mem_space#(32)::list_t hits = root.find_addr('hFF00_0004);
-mem_space#(32)::list_iterator_t iter = new(hits);
+mem_space#(32)::iterator_t iter = new(hits);
 iter.first();
 while (!iter.at_end()) begin
   $display("%s", iter.get().to_str());
@@ -157,13 +158,13 @@ root.dump();
 ## Implementation
 
 Mem_space is derived from svx::tree.  This provides the mem_space
-hierarchy will all the funftionality of trees, including nameing,
+hierarchy will all the functionality of trees, including naming,
 retrieving children, as well as marking and unmarking. You can locate
 a space by pathname using `find()`.
 
 Deque#() is used to represent lists of children. The list of spaces
-returned by `find_all() `is also a `deque#()`.  A typedef is avaiable for
-an iterator that can be used to traverse the deques.
+returned by `find_all()` is also a `deque#()`.  A typedef is available
+for an iterator that can be used to traverse the deques.
 
 ```
 mem_space::iterator_t iter;
@@ -177,8 +178,8 @@ SVX's tree provides all the hierarchy operations.
 The `ADDR_SIZE` parameter represents the number of bits in the
 addresses for all addresses in this address space.
 
-The list of childre for each tree node is stored in a deque#()
-structure, which is a generalied queue.
+The list of children for each tree node is stored in a deque#()
+structure, which is a generalized queue.
 
 `Find_addr()` returns only leaf objects (registers and memories). This
 is useful when you want to know exactly what is at an
